@@ -79,6 +79,8 @@ class Prefs(ctx: Context) {
     /** 0 = automatic. */
     var bitrateMbps: Int get() = i("bitrateMbps", 0); set(v) = put("bitrateMbps", v)
     var audio: Boolean get() = b("audio", true); set(v) = put("audio", v)
+    /** Record continuously while monitoring, splitting the recording into five-minute clips. */
+    var continuousRecording: Boolean get() = b("continuousRecording", false); set(v) = put("continuousRecording", v)
     /** Seconds of video kept before motion is detected (0 = off). Keeps the encoder running while monitoring. */
     var preRecordMs: Int get() = i("preRecordMs", 0); set(v) = put("preRecordMs", v)
     /** Discard a clip shorter than [discardShortMs] that was cut off by stopping monitoring manually (with Undo). */
@@ -226,7 +228,7 @@ class Prefs(ctx: Context) {
         val ALL_CHIPS = listOf("LENS", "FORMAT", "EV", "ISO", "SPEED", "FOCUS", "WB", "ZOOM", "ZONES", "CROP", "THUMB")
 
         val PREVIEW_KEYS = listOf("previewOn", "peaking", "lowPowerIdle", "use24h")
-        val RECORDING_KEYS = listOf("resHeight", "fps", "hevc", "bitrateMbps", "audio", "rotation", "preRecordMs", "discardShortOnStop", "discardShortMs", "crop", "cropShape")
+        val RECORDING_KEYS = listOf("resHeight", "fps", "hevc", "bitrateMbps", "audio", "continuousRecording", "rotation", "preRecordMs", "discardShortOnStop", "discardShortMs", "crop", "cropShape")
         val MOTION_KEYS = listOf("sensitivity", "lightFilter", "minAreaPct", "minMotionMs", "stopDelaySec", "maxClipMin", "zones", "thumbArea")
         val STORAGE_KEYS = listOf("maxStorageGb", "keepDays", "autoDeleteLow")
         val PROTECTION_KEYS = listOf("minBattery", "maxTempC")
