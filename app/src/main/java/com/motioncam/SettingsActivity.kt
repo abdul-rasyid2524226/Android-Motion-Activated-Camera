@@ -93,14 +93,17 @@ open class SettingsActivity : Activity() {
         note("Off: the screen shows no picture (the camera still watches and records). Saves a little power and keeps the screen dark.")
         toggle("Focus peaking (green edges) while adjusting FOCUS", prefs.peaking) { prefs.peaking = it }
         toggle("Low-power standby while monitoring with the screen off", prefs.lowPowerIdle) { prefs.lowPowerIdle = it }
-        note("Between clips the camera only watches for motion at a reduced frame rate. As soon as motion starts a clip, " +
-            "it switches to your recording frame rate, so clips are always recorded at the fps chosen below.")
+        note(if (prefs.continuousRecording)
+            "Continuous CCTV is enabled: the camera records even without movement and splits video into five-minute files."
+            else "In motion mode, between clips the camera watches for movement at a reduced frame rate and records only when motion is detected.")
         if (sec == "display") toggle("24-hour clock (off = AM/PM)", prefs.use24h) { prefs.use24h = it }
 
         }
         if (sec == "camera") cameraBlock()
         if (sec == "recording" || sec == "camera") {
         title("Recording", Prefs.RECORDING_KEYS)
+        toggle("Continuous CCTV recording (24/7)", prefs.continuousRecording) { prefs.continuousRecording = it }
+        note("When enabled, recording does not wait for movement. Files are split every five minutes and sent through your existing cloud backup queue. Continuous video uses substantial storage and internet data; at 1080p with the default bitrate it can exceed 80 GB per day. Consider 720p and a lower bitrate.")
         choice("Resolution", listOf("720p", "1080p (FHD)", "4K"), listOf(720, 1080, 2160).indexOf(prefs.resHeight).coerceAtLeast(1)) {
             prefs.resHeight = listOf(720, 1080, 2160)[it]
         }
@@ -463,7 +466,7 @@ open class SettingsActivity : Activity() {
 
     /** Other words people use for what a category holds (matched against categories only, so rows aren't flooded). */
     private val SYNONYMS = mapOf(
-        "recording" to "video quality resolution 4k 1080p 720p fps frame rate codec hevc h265 h264 bitrate audio microphone sound pre-record rotation orientation",
+        "recording" to "video quality resolution 4k 1080p 720p fps frame rate codec hevc h265 h264 bitrate audio microphone sound pre-record rotation orientation continuous nonstop 24/7 cctv",
         "motion" to "sensitivity zones mask detection light filter peephole trigger",
         "storage" to "space delete old clips full disk memory battery temperature heat hot overheating protection",
         "cloud" to "cloud backup upload google drive dropbox ftp sftp server wifi wi-fi data charging quality thumbnails",
