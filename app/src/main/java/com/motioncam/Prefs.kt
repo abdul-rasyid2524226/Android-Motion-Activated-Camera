@@ -84,6 +84,10 @@ class Prefs(ctx: Context) {
     /** Discard a clip shorter than [discardShortMs] that was cut off by stopping monitoring manually (with Undo). */
     var discardShortOnStop: Boolean get() = b("discardShortOnStop", false); set(v) = put("discardShortOnStop", v)
     var discardShortMs: Int get() = i("discardShortMs", 1000); set(v) = put("discardShortMs", v)
+    /** Continuous CCTV recording, split into independent clips. Enabled by default for CCTV use. */
+    var continuousRecording: Boolean get() = b("continuousRecording", true); set(v) = put("continuousRecording", v)
+    /** Length of each continuous recording segment, in minutes (1..5). */
+    var segmentDurationMin: Int get() = i("segmentDurationMin", 2).coerceIn(1, 5); set(v) = put("segmentDurationMin", v.coerceIn(1, 5))
     /** -1 = follow device orientation, otherwise 0/90/180/270. */
     var rotation: Int get() = i("rotation", -1); set(v) = put("rotation", v)
 
@@ -135,8 +139,8 @@ class Prefs(ctx: Context) {
     // ---- cloud backup (per-destination settings live in cloud/CloudConfig) ----
     var cloudWifiOnly: Boolean get() = b("cloudWifiOnly", true); set(v) = put("cloudWifiOnly", v)
     var cloudChargingOnly: Boolean get() = b("cloudChargingOnly", false); set(v) = put("cloudChargingOnly", v)
-    /** 0 = original, 1 = 720p, 2 = 480p copies. */
-    var cloudQuality: Int get() = i("cloudQuality", 0); set(v) = put("cloudQuality", v)
+    /** 0 = original, 1 = 720p, 2 = 480p, 3 = 360p upload copies. */
+    var cloudQuality: Int get() = i("cloudQuality", 0).coerceIn(0, 3); set(v) = put("cloudQuality", v.coerceIn(0, 3))
     /** Delete the phone copy once a clip is in every enabled destination (clips in collections are kept). */
     var cloudDeleteLocal: Boolean get() = b("cloudDeleteLocal", false); set(v) = put("cloudDeleteLocal", v)
     /** Upload each clip's peak-motion thumbnail too, for devices viewing the folder as a remote folder. */
@@ -226,7 +230,7 @@ class Prefs(ctx: Context) {
         val ALL_CHIPS = listOf("LENS", "FORMAT", "EV", "ISO", "SPEED", "FOCUS", "WB", "ZOOM", "ZONES", "CROP", "THUMB")
 
         val PREVIEW_KEYS = listOf("previewOn", "peaking", "lowPowerIdle", "use24h")
-        val RECORDING_KEYS = listOf("resHeight", "fps", "hevc", "bitrateMbps", "audio", "rotation", "preRecordMs", "discardShortOnStop", "discardShortMs", "crop", "cropShape")
+        val RECORDING_KEYS = listOf("resHeight", "fps", "hevc", "bitrateMbps", "audio", "rotation", "preRecordMs", "discardShortOnStop", "discardShortMs", "continuousRecording", "segmentDurationMin", "crop", "cropShape")
         val MOTION_KEYS = listOf("sensitivity", "lightFilter", "minAreaPct", "minMotionMs", "stopDelaySec", "maxClipMin", "zones", "thumbArea")
         val STORAGE_KEYS = listOf("maxStorageGb", "keepDays", "autoDeleteLow")
         val PROTECTION_KEYS = listOf("minBattery", "maxTempC")
