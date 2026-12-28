@@ -284,7 +284,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
             retryCount = 0
             if (mode == Mode.PREVIEW) {
                 mode = Mode.WATCHING
-                message = "Watching for motion"
+                message = if (prefs.continuousRecording) "Merekam terus-menerus" else "Mendeteksi gerakan"
                 resetDetector = true
                 arm()
                 pushRepeating()
@@ -549,7 +549,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
             recordStartedElapsed = SystemClock.elapsedRealtime()
             recordStartedWall = System.currentTimeMillis() - if (preRoll) prefs.preRecordMs else 0
             mode = Mode.RECORDING
-            message = "Recording"
+            message = "Sedang merekam"
             pushRepeating()
             publish()
             return
@@ -588,7 +588,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
         recordStartedElapsed = SystemClock.elapsedRealtime()
         recordStartedWall = System.currentTimeMillis()
         mode = Mode.RECORDING
-        message = "Recording"
+        message = "Sedang merekam"
         pushRepeating()
         publish()
     }
@@ -599,7 +599,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
         if (pc != null) {
             preClip = null
             mode = if (monitoring) Mode.WATCHING else Mode.PREVIEW
-            message = if (monitoring) "Watching for motion" else ""
+            message = if (monitoring) { if (prefs.continuousRecording) "Merekam terus-menerus" else "Mendeteksi gerakan" } else ""
             pushRepeating()
             val held = heldAsShort()
             val ok = pre?.stopClip() == true
@@ -618,7 +618,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
         val rec = recorder ?: return
         recorder = null
         mode = if (monitoring) Mode.WATCHING else Mode.PREVIEW
-        message = if (monitoring) "Watching for motion" else ""
+        message = if (monitoring) { if (prefs.continuousRecording) "Merekam terus-menerus" else "Mendeteksi gerakan" } else ""
         pushRepeating()   // stop feeding the encoder first
         val held = heldAsShort()
         // under ~0.3 s there may be no complete frame (stop() then fails anyway); anything longer is a real clip
@@ -867,7 +867,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
         retryCount = 0
         if (mode == Mode.STARTING || mode == Mode.ERROR || mode == Mode.OFF || mode == Mode.PAUSED_HOT) {
             mode = if (monitoring) Mode.WATCHING else Mode.PREVIEW
-            message = if (monitoring) "Watching for motion" else ""
+            message = if (monitoring) { if (prefs.continuousRecording) "Merekam terus-menerus" else "Mendeteksi gerakan" } else ""
         }
         pushRepeating()
         pre?.setCapturing(monitoring)
@@ -1166,7 +1166,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
                 publish(bat)
                 return
             } else if (mode == Mode.PAUSED_STORAGE && free > 600_000_000L) {
-                mode = Mode.WATCHING; message = "Watching for motion"; arm()
+                mode = Mode.WATCHING; message = if (prefs.continuousRecording) "Merekam terus-menerus" else "Mendeteksi gerakan"; arm()
             }
             maybeCleanup(force = false)
         } else if (mode == Mode.PAUSED_HOT) {
