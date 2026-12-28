@@ -62,29 +62,23 @@ object FolderSettings {
 
     fun build(a: Activity, form: SettingsForm, title: (String) -> Unit, note: (String) -> Unit, changed: () -> Unit = {}) {
         val p = Prefs(a)
-        title("Uploading · this phone")
-        note("How this phone uploads to the folders it backs up to (↑ in Clips → Remote folders). New clips upload by themselves and " +
-            "resume if the internet drops; to upload older clips, select them in Clips → Back up. A folder's clean-up rules (delete " +
-            "after N days, size cap, when full) belong to the folder and are the same for every phone: the folder's ⋮ → Backup settings.")
-        form.toggle("Upload only on Wi-Fi (not mobile data)", p.cloudWifiOnly) { p.cloudWifiOnly = it; CloudSync.kick(a) }
-        form.toggle("Upload only while charging", p.cloudChargingOnly) { p.cloudChargingOnly = it; CloudSync.kick(a) }
-        form.choice("Upload quality", listOf("Original (largest, best quality)", "720p (about 1/3 the size)", "480p (smallest)"), p.cloudQuality) {
+        title("Unggah · ponsel ini")
+        note("Video baru akan diunggah otomatis ke folder cadangan dan dilanjutkan kembali jika koneksi internet terputus. Untuk mengunggah video lama, pilih video di menu Klip → Cadangkan.")
+        form.toggle("Unggah hanya melalui Wi-Fi", p.cloudWifiOnly) { p.cloudWifiOnly = it; CloudSync.kick(a) }
+        form.toggle("Unggah hanya saat mengisi daya", p.cloudChargingOnly) { p.cloudChargingOnly = it; CloudSync.kick(a) }
+        form.choice("Resolusi video saat diunggah", listOf("Asli (kualitas tertinggi)", "720p", "480p", "360p (paling kecil)"), p.cloudQuality.coerceIn(0, 3)) {
             p.cloudQuality = it
         }
-        note("Smaller copies are made on the phone before uploading (uses some extra power; original stays on the phone).")
-        form.toggle("Delete the phone copy after it is backed up everywhere (clips in collections are kept)", p.cloudDeleteLocal) { p.cloudDeleteLocal = it }
-        form.toggle("Upload thumbnails for other devices", p.cloudThumbs) { p.cloudThumbs = it; CloudSync.kick(a) }
-        note("A small peak-motion picture (about 20 KB) per clip, in a \".thumbnails\" subfolder, so another device viewing " +
-            "the folder sees the right frame and clip length without downloading videos.")
+        note("Video akan dikompres di ponsel sebelum diunggah. File asli tetap tersimpan di ponsel. Kompresi membutuhkan daya dan waktu tambahan.")
+        form.toggle("Hapus salinan di ponsel setelah berhasil dicadangkan ke semua folder", p.cloudDeleteLocal) { p.cloudDeleteLocal = it }
+        form.toggle("Unggah gambar mini untuk perangkat lain", p.cloudThumbs) { p.cloudThumbs = it; CloudSync.kick(a) }
+        note("Gambar mini membantu perangkat lain melihat cuplikan video tanpa mengunduh seluruh video.")
 
-        title("Viewing other phones' folders")
-        note("Clips from FTP / SFTP servers are downloaded fully before they play (cloud folders stream).")
-        form.toggle("Keep a copy on this phone when a clip in my collections loses its cloud protection", p.remoteKeepCopy) { p.remoteKeepCopy = it }
-        note("Clips you favourite or add to a collection in another phone's folder are protected from that phone's clean-up. " +
-            "Anyone signed in to the account can remove that protection; this saves such clips to this phone the next time " +
-            "the folder is checked, so your collection keeps them.")
-        note("Played remote clips are kept (up to 1.5 GB) so replaying and scrubbing are instant; \"Clear downloaded clips\" " +
-            "in Clips → Remote folders frees that space. Android may also clear them when storage is low.")
+        title("Melihat folder dari ponsel lain")
+        note("Video dari server FTP / SFTP harus diunduh sepenuhnya sebelum diputar.")
+        form.toggle("Simpan salinan di ponsel ini jika video koleksi kehilangan perlindungan cloud", p.remoteKeepCopy) { p.remoteKeepCopy = it }
+        note("Video yang ditandai favorit atau dimasukkan ke koleksi akan disimpan di ponsel ini saat folder diperiksa kembali.")
+        note("Video yang diputar dari folder jarak jauh disimpan sementara hingga 1,5 GB. Gunakan menu \"Hapus video unduhan\" untuk mengosongkan ruang.")
     }
 
     /** Background on how folders work (shown in Remote Folders → ⚙). */
