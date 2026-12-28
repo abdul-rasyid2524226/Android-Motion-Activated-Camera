@@ -62,10 +62,10 @@ open class SettingsActivity : Activity() {
         sec = intent.getStringExtra(EXTRA_SECTION)
         if (sec == null && Nav.landscape(this)) { twoPane(); return }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG) }
-        if (asTab || sec == null) root.addView(Ui.label(this, "Settings", 26f).apply {
+        if (asTab || sec == null) root.addView(Ui.label(this, "Pengaturan", 26f).apply {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 4))
-        }) else root.addView(topBar(this, if (sec == "camera") "Camera settings" else CATEGORIES.firstOrNull { it.id == sec }?.title ?: "Settings"))
+        }) else root.addView(topBar(this, if (sec == "camera") "Camera settings" else CATEGORIES.firstOrNull { it.id == sec }?.title ?: "Pengaturan"))
         if (asTab || sec == null) root.addView(searchBar())
         scroll = ScrollView(this)
         box = LinearLayout(this).apply {
@@ -152,7 +152,7 @@ open class SettingsActivity : Activity() {
 
         }
         if (sec == "player") {
-        title("Player", Prefs.PLAYER_KEYS)
+        title("Pemutar Video", Prefs.PLAYER_KEYS)
         val skipOpts = listOf(0, 500, 1000, 2000, 5000, 10_000)
         choice("Double-tap skip (left / right of the video)", listOf("Frame by frame", "0.5 s", "1 s (default)", "2 s", "5 s", "10 s"),
             skipOpts.indexOf(prefs.skipMs).coerceAtLeast(0)) { prefs.skipMs = skipOpts[it] }
@@ -235,7 +235,7 @@ open class SettingsActivity : Activity() {
         }
         if (sec == "about") about()
         if (sec == "reset") {
-        title("Reset", null)
+        title("Atur Ulang", null)
         box.addView(Ui.chip(this, "Reset ALL settings to default").apply {
             setTextColor(Ui.RED)
             setOnClickListener {
@@ -252,28 +252,28 @@ open class SettingsActivity : Activity() {
     class Category(val id: String, val group: String, val title: String, val kind: IconDrawable.Kind, val color: Int, val sub: (Activity) -> String)
 
     private val CATEGORIES = listOf(
-        Category("recording", "THIS PHONE AS A CAMERA", "Camera & recording", IconDrawable.Kind.VIDEOCAM, 0xFFF5C518.toInt()) { a ->
+        Category("recording", "THIS PHONE AS A CAMERA", "Kamera & Perekaman", IconDrawable.Kind.VIDEOCAM, 0xFFF5C518.toInt()) { a ->
             val p = Prefs(a); "${if (p.resHeight >= 2160) "4K" else "${p.resHeight}p"} · ${p.fps} fps · " + (if (p.audio) "audio" else "no audio") + " · pre-record, rotation" },
-        Category("motion", "THIS PHONE AS A CAMERA", "Motion detection", IconDrawable.Kind.PULSE, 0xFFF5C518.toInt()) { a ->
+        Category("motion", "THIS PHONE AS A CAMERA", "Deteksi Gerakan", IconDrawable.Kind.PULSE, 0xFFF5C518.toInt()) { a ->
             "Sensitivity ${Prefs(a).sensitivity} · light filter, zones, clip length" },
-        Category("phones", "EVERY PHONE", "Your phones", IconDrawable.Kind.NETWORK, 0xFF8AB4F8.toInt()) { a ->
+        Category("phones", "EVERY PHONE", "Perangkat Terhubung", IconDrawable.Kind.NETWORK, 0xFF8AB4F8.toInt()) { a ->
             if (com.motioncam.live.NetJoin.joined(a)) "Network, phones, PINs, standby" else "Connect your phones" },
-        Category("alerts", "EVERY PHONE", "Alerts & activity", IconDrawable.Kind.CLOCK, 0xFF8AB4F8.toInt()) { _ ->
+        Category("alerts", "EVERY PHONE", "Notifikasi & Aktivitas", IconDrawable.Kind.CLOCK, 0xFF8AB4F8.toInt()) { _ ->
             "Which events ring · keep activity " + com.motioncam.live.KeepActivity.label(com.motioncam.live.KeepActivity.cached).lowercase() },
-        Category("cloud", "EVERY PHONE", "Remote folders & backup", IconDrawable.Kind.CLOUD_UP, 0xFF81C784.toInt()) { a ->
+        Category("cloud", "EVERY PHONE", "Folder Cloud & Cadangan", IconDrawable.Kind.CLOUD_UP, 0xFF81C784.toInt()) { a ->
             val on = com.motioncam.cloud.CloudSync.enabledKinds(a)
             val q = com.motioncam.cloud.CloudSync.counts(a, null)
             (if (on.isEmpty()) "Backup is off" else "Backing up to " + (if (on.size == 1) on[0].label else "${on.size} folders")) +
                 (if (q.queued > 0) " · ${q.queued} waiting" else " · upload queue") },
-        Category("storage", "EVERY PHONE", "Storage & protection", IconDrawable.Kind.LOCK, 0xFF81C784.toInt()) { a ->
+        Category("storage", "EVERY PHONE", "Penyimpanan & Perlindungan", IconDrawable.Kind.LOCK, 0xFF81C784.toInt()) { a ->
             val p = Prefs(a); (if (p.keepDays > 0) "Keep ${p.keepDays} days" else "Keep clips") + " · battery and heat limits" },
-        Category("player", "APP", "Player", IconDrawable.Kind.PLAY, 0xFFC58AF9.toInt()) { _ -> "Double-tap skip, filmstrip" },
-        Category("web", "APP", "Web viewer", IconDrawable.Kind.SCREEN, 0xFFC58AF9.toInt()) { a -> if (Prefs(a).serverOn) "On while monitoring" else "Watch from a computer browser" },
-        Category("display", "APP", "Display", IconDrawable.Kind.EYE, 0xFFFFB74D.toInt()) { a ->
+        Category("player", "APP", "Pemutar Video", IconDrawable.Kind.PLAY, 0xFFC58AF9.toInt()) { _ -> "Double-tap skip, filmstrip" },
+        Category("web", "APP", "Akses Web", IconDrawable.Kind.SCREEN, 0xFFC58AF9.toInt()) { a -> if (Prefs(a).serverOn) "On while monitoring" else "Watch from a computer browser" },
+        Category("display", "APP", "Tampilan", IconDrawable.Kind.EYE, 0xFFFFB74D.toInt()) { a ->
             "Preview, focus peaking, " + if (Prefs(a).use24h) "24-hour clock" else "12-hour clock" },
-        Category("about", "APP", "About & help", IconDrawable.Kind.SETTINGS, 0xFFB0B4BA.toInt()) { a ->
+        Category("about", "APP", "Tentang & Bantuan", IconDrawable.Kind.SETTINGS, 0xFFB0B4BA.toInt()) { a ->
             "Version " + (try { a.packageManager.getPackageInfo(a.packageName, 0).versionName } catch (_: Exception) { "" }) + " · user guide" },
-        Category("reset", "APP", "Reset", IconDrawable.Kind.REFRESH, 0xFFFF8A85.toInt()) { _ -> "Restore default settings" },
+        Category("reset", "APP", "Atur Ulang", IconDrawable.Kind.REFRESH, 0xFFFF8A85.toInt()) { _ -> "Restore default settings" },
     )
 
     /** Landscape: list on the left (title, search, categories), the chosen category on the right. */
@@ -281,7 +281,7 @@ open class SettingsActivity : Activity() {
         val d = { v: Int -> Ui.dp(this, v) }
         val root = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Ui.BG) }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(Ui.label(this, "Settings", 20f).apply {
+        left.addView(Ui.label(this, "Pengaturan", 20f).apply {
             setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(d(16), d(8), d(16), 0)
         })
         left.addView(searchBar())
@@ -499,7 +499,7 @@ open class SettingsActivity : Activity() {
         Hit("Collection sync needs a decision", "alerts", "Which events"), Hit("Quiet hours", "alerts", ""),
         Hit("Upload queue", "cloud", "Remote folders (cloud backup)"), Hit("Clear downloaded clips", "cloud", "Remote folders (cloud backup)"),
         Hit("Add a remote folder", "clips", "Remote folders"), Hit("Lens", "camera", "Camera"),
-        Hit("Detection zones (ZONES in Camera mode)", "motion", "Motion detection"),
+        Hit("Detection zones (ZONES in Camera mode)", "motion", "Deteksi Gerakan"),
     )
 
     private fun catTitle(id: String): String = CATEGORIES.firstOrNull { it.id == id }?.title ?: when (id) {
@@ -768,7 +768,7 @@ open class SettingsActivity : Activity() {
 
     private fun confirmReset(title: String, msg: String, keys: List<String>) {
         android.app.AlertDialog.Builder(this).setTitle(title).setMessage(msg)
-            .setPositiveButton("Reset") { _, _ ->
+            .setPositiveButton("Atur Ulang") { _, _ ->
                 prefs.reset(keys)
                 ResetEffects.apply(this, keys)
                 EngineHost.peek()?.applyConfig()
@@ -791,7 +791,7 @@ open class SettingsActivity : Activity() {
 
     // ------------------------------------------------------------------ row builders
 
-    /** Section heading; with [keys] it gets a "Reset" button for just that section. */
+    /** Section heading; with [keys] it gets a "Atur Ulang" button for just that section. */
     private fun title(s: String, keys: List<String>?) {
         SettingsForm.indexer?.invoke(1, s)
         val row = LinearLayout(this).apply {
@@ -801,7 +801,7 @@ open class SettingsActivity : Activity() {
         }
         row.addView(Ui.label(this, s.uppercase(), 13f, Ui.ACCENT), LinearLayout.LayoutParams(0, -2, 1f))
         if (keys != null) {
-            row.addView(Ui.label(this, "Reset", 12f, Ui.GREY).apply {
+            row.addView(Ui.label(this, "Atur Ulang", 12f, Ui.GREY).apply {
                 setPadding(Ui.dp(this@SettingsActivity, 12), Ui.dp(this@SettingsActivity, 4), 0, Ui.dp(this@SettingsActivity, 4))
                 setOnClickListener { confirmReset("Reset \"$s\"?", "Settings in this section go back to their defaults." + when (s) {
                     "Remote folders (cloud backup)" -> "\n\nAlso each destination's clean-up rules (when full, size cap, delete after N days, protected " +
