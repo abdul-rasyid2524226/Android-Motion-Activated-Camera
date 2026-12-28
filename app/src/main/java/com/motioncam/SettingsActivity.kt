@@ -100,18 +100,25 @@ open class SettingsActivity : Activity() {
         }
         if (sec == "camera") cameraBlock()
         if (sec == "recording" || sec == "camera") {
-        title("Recording", Prefs.RECORDING_KEYS)
-        choice("Resolution", listOf("720p", "1080p (FHD)", "4K"), listOf(720, 1080, 2160).indexOf(prefs.resHeight).coerceAtLeast(1)) {
+        title("Perekaman", Prefs.RECORDING_KEYS)
+        toggle("Rekam terus-menerus seperti CCTV (tanpa deteksi gerakan)", prefs.continuousRecording) { prefs.continuousRecording = it; recreate() }
+        if (prefs.continuousRecording) {
+            choice("Durasi setiap video", listOf("1 menit", "2 menit", "3 menit", "4 menit", "5 menit"), (prefs.segmentDurationMin - 1).coerceIn(0, 4)) {
+                prefs.segmentDurationMin = it + 1
+            }
+            note("Video akan dibagi otomatis sesuai durasi ini. Setelah satu video selesai, perekaman langsung berlanjut ke video berikutnya dan setiap video masuk antrean unggah.")
+        }
+        choice("Resolusi rekaman di ponsel", listOf("720p", "1080p (Full HD)", "4K"), listOf(720, 1080, 2160).indexOf(prefs.resHeight).coerceAtLeast(1)) {
             prefs.resHeight = listOf(720, 1080, 2160)[it]
         }
-        choice("Frame rate", listOf("24 fps", "30 fps", "60 fps"), listOf(24, 30, 60).indexOf(prefs.fps).coerceAtLeast(1)) {
+        choice("Kecepatan video", listOf("24 fps", "30 fps", "60 fps"), listOf(24, 30, 60).indexOf(prefs.fps).coerceAtLeast(1)) {
             prefs.fps = listOf(24, 30, 60)[it]
         }
-        choice("Codec", listOf("H.264 (most compatible)", "HEVC / H.265 (smaller files)"), if (prefs.hevc) 1 else 0) { prefs.hevc = it == 1 }
-        number("Bitrate", "Mbps", 0, 100, prefs.bitrateMbps, offLabel = "auto") { prefs.bitrateMbps = it }
-        toggle("Record audio", prefs.audio) { prefs.audio = it }
+        choice("Format video", listOf("H.264 (paling kompatibel)", "HEVC / H.265 (ukuran lebih kecil)"), if (prefs.hevc) 1 else 0) { prefs.hevc = it == 1 }
+        number("Bitrate", "Mbps", 0, 100, prefs.bitrateMbps, offLabel = "otomatis") { prefs.bitrateMbps = it }
+        toggle("Rekam suara", prefs.audio) { prefs.audio = it }
         val preOpts = listOf(0, 500, 1000, 2000, 3000)
-        choice("Pre-record (video from before the motion)", listOf("Off", "0.5 s", "1 s", "2 s", "3 s"), preOpts.indexOf(prefs.preRecordMs).coerceAtLeast(0)) {
+        choice("Pra-rekam (video sebelum gerakan)", listOf("Mati", "0,5 detik", "1 detik", "2 detik", "3 detik"), preOpts.indexOf(prefs.preRecordMs).coerceAtLeast(0)) {
             prefs.preRecordMs = preOpts[it]
         }
         note("Pre-record keeps the video encoder running while monitoring, so each clip starts before the moment " +
@@ -124,22 +131,22 @@ open class SettingsActivity : Activity() {
         note("Picking the phone up to turn monitoring off often starts a clip. If you stop monitoring on this screen while such " +
             "a short clip is recording, it is discarded and a small Undo appears for a few seconds. Clips that end on their " +
             "own (no more motion) are never affected, and stopping from the notification keeps the clip.")
-        choice("Video rotation", listOf("Auto (follow phone)", "0°", "90°", "180°", "270°"), listOf(-1, 0, 90, 180, 270).indexOf(prefs.rotation).coerceAtLeast(0)) {
+        choice("Rotasi video", listOf("Otomatis (ikuti ponsel)", "0°", "90°", "180°", "270°"), listOf(-1, 0, 90, 180, 270).indexOf(prefs.rotation).coerceAtLeast(0)) {
             prefs.rotation = listOf(-1, 0, 90, 180, 270)[it]
         }
         note("For a phone fixed on a stand, set the rotation explicitly so clips are always upright, even with the screen locked.")
 
         }
         if (sec == "motion" || sec == "camera") {
-        title("Motion detection", Prefs.MOTION_KEYS)
-        number("Sensitivity (1 = least, 14 = most; default 5)", "", 1, MotionDetector.MAX_SENSITIVITY, prefs.sensitivity) { prefs.sensitivity = it }
-        choice("Light filter", listOf("Off (any brightness change)", "Normal — ignore lights turning on/off, exposure changes", "Strong — also ignore glare and reflections (peepholes, windows)"), prefs.lightFilter) {
+        title("Deteksi gerakan", Prefs.MOTION_KEYS)
+        number("Sensitivitas (1 = rendah, 14 = tinggi)", "", 1, MotionDetector.MAX_SENSITIVITY, prefs.sensitivity) { prefs.sensitivity = it }
+        choice("Filter perubahan cahaya", listOf("Mati", "Normal — abaikan perubahan lampu dan pencahayaan", "Kuat — abaikan silau dan pantulan"), prefs.lightFilter) {
             prefs.lightFilter = it
         }
         decimal("Minimum moving area", "% of frame", 0.2f, 20f, prefs.minAreaPct) { prefs.minAreaPct = it }
-        number("Motion must last at least", "ms", 0, 3000, prefs.minMotionMs) { prefs.minMotionMs = it }
-        number("Stop recording after no motion for (0 = as soon as motion ends)", "s", 0, 600, prefs.stopDelaySec) { prefs.stopDelaySec = it }
-        number("Split long events into clips of", "min", 1, 60, prefs.maxClipMin) { prefs.maxClipMin = it }
+        number("Gerakan minimal berlangsung", "ms", 0, 3000, prefs.minMotionMs) { prefs.minMotionMs = it }
+        number("Hentikan rekaman setelah tidak ada gerakan", "detik", 0, 600, prefs.stopDelaySec) { prefs.stopDelaySec = it }
+        if (!prefs.continuousRecording) number("Bagi rekaman panjang setiap", "menit", 1, 60, prefs.maxClipMin) { prefs.maxClipMin = it }
         note("Draw detection zones with the ZONES button in Camera mode: red = moving, dark = ignored. " +
             "For a peephole, mask everything outside the lens circle and pick the Strong light filter.")
 
