@@ -772,7 +772,9 @@ object CloudSync {
             val f = File(dir, "clip_${clip.id}_$q.mp4")
             if (!f.exists() || f.length() == 0L) {
                 job.phase = "Compressing"
-                val ok = Transcoder.shrink(ctx, clip.uri, f, if (q == 1) 720 else 480, if (q == 1) 2_500_000 else 1_200_000)
+                val targetHeight = when (q) { 1 -> 720; 2 -> 480; else -> 360 }
+                val targetBitrate = when (q) { 1 -> 2_500_000; 2 -> 1_200_000; else -> 650_000 }
+                val ok = Transcoder.shrink(ctx, clip.uri, f, targetHeight, targetBitrate)
                 if (!ok) f.delete()
             }
             if (f.exists() && f.length() > 0) return fileSource(f)
