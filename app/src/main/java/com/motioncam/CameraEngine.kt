@@ -288,6 +288,7 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
                 resetDetector = true
                 arm()
                 pushRepeating()
+                if (prefs.continuousRecording) startRecording(preRoll = false)
             }
         } else {
             if (mode == Mode.RECORDING) stopRecording(rearm = false)
@@ -1190,21 +1191,30 @@ class CameraEngine(private val ctx: Context, private val prefs: Prefs) {
         }
 
         if (mode == Mode.RECORDING) {
-            val sinceMotion = now - max(lastMotionElapsed, recordStartedElapsed)
             val clipLen = now - recordStartedElapsed
-            // 0 s means "when motion ends": still wait ~0.75 s (a few analyses) so one missed frame doesn't cut the clip
-            if (sinceMotion >= max(prefs.stopDelaySec * 1000L, 750L)) {
-                stopRecording(rearm = true)
-            } else if (clipLen >= prefs.maxClipMin * 60_000L || (pre?.bytesWritten ?: 0L) > 3_800_000_000L) {
-                // split long events: stop and immediately continue in a new file
-                stopRecording(rearm = false)
-                arm()
-                startRecording(preRoll = false)
+            if (prefs.continuousRecording) {
+                // CCTV mode: never stop because the scene is still. Finish each segment and immediately start the next.
+                if (clipLen >= prefs.segmentDurationMin * 60_000L || (pre?.bytesWritten ?: 0L) > 3_800_000_000L) {
+                    stopRecording(rearm = false)
+                    arm()
+                    startRecording(preRoll = false)
+                }
+            } else {
+                val sinceMotion = now - max(lastMotionElapsed, recordStartedElapsed)
+                // 0 s means "when motion ends": still wait ~0.75 s so one missed frame doesn't cut the clip.
+                if (sinceMotion >= max(prefs.stopDelaySec * 1000L, 750L)) {
+                    stopRecording(rearm = true)
+                } else if (clipLen >= prefs.maxClipMin * 60_000L || (pre?.bytesWritten ?: 0L) > 3_800_000_000L) {
+                    stopRecording(rearm = false)
+                    arm()
+                    startRecording(preRoll = false)
+                }
             }
         } else if (mode == Mode.WATCHING) {
             val a = armed
-            if (a != null && a.rotation != recordRotation()) { disarm(); arm() }   // phone was rotated
+            if (a != null && a.rotation != recordRotation()) { disarm(); arm() }
             if (armed == null) arm()
+            if (prefs.continuousRecording) startRecording(preRoll = false)
         }
         publish(bat)
     }
